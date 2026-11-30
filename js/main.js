@@ -32,13 +32,39 @@ themeBtn.addEventListener("click", () => {
 
 // PART C: CARDS FROM THE ARRAY
 // - priceLabel(price): "Free" if 0, "Under $5" if less than 5, else "$" + price.
+function priceLabel(price) {
+  if (price === 0) {
+    return "Free";
+  } else if (price < 5) {
+    return "Under $5";
+  }
+  return "$" + price;
+}
 // - cardHTML(item): returns the HTML for one card
 //   (col-12 md:col-6 lg:col-4, card h-100, card-body).
 //   It shows title, category, priceLabel(price) and a Save button with
 //   class "save-btn", a data-id, and aria-pressed="false".
+function cardHTML(item) {
+  return `
+    <div class="col-12 md:col-6 lg:col-4">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="card-title">${item.title}</h3>
+          <p>${item.category} · ${priceLabel(item.price)}</p>
+          <button type="button" class="btn-solid theme-primary mt-auto save-btn"
+                  data-id="${item.id}" aria-pressed="false">Save</button>
+        </div>
+      </div>
+    </div>`;
+}
+
 // - Draw the cards into #tourList with map and join.
+const tourList = document.querySelector("#tourList");
+tourList.innerHTML = items.map(cardHTML).join("");
+
 // - Save buttons toggle is-saved, the text Save / Saved and aria-pressed.
 //   #savedCount always shows how many items are saved.
+
 
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
