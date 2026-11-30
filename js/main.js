@@ -45,14 +45,15 @@ function priceLabel(price) {
 //   It shows title, category, priceLabel(price) and a Save button with
 //   class "save-btn", a data-id, and aria-pressed="false".
 function cardHTML(item) {
+  const isSaved = savedIds.includes(item.id);
   return `
     <div class="col-12 md:col-6 lg:col-4">
       <div class="card h-100">
         <div class="card-body d-flex flex-column">
           <h3 class="card-title">${item.title}</h3>
           <p>${item.category} · ${priceLabel(item.price)}</p>
-          <button type="button" class="btn-solid theme-primary mt-auto save-btn"
-                  data-id="${item.id}" aria-pressed="false">Save</button>
+          <button type="button" class="btn-solid theme-primary mt-auto save-btn${isSaved ? " is-saved" : ""}"
+                  data-id="${item.id}" aria-pressed="${isSaved}">${isSaved ? "Saved" : "Save"}</button>
         </div>
       </div>
     </div>`;
@@ -60,7 +61,7 @@ function cardHTML(item) {
 
 // - Draw the cards into #tourList with map and join.
 const tourList = document.querySelector("#tourList");
-tourList.innerHTML = items.map(cardHTML).join("");
+// tourList.innerHTML = items.map(cardHTML).join("");   No longer needed with Part D
 
 // - Save buttons toggle is-saved, the text Save / Saved and aria-pressed.
 //   #savedCount always shows how many items are saved.
@@ -86,7 +87,53 @@ tourList.addEventListener("click", event => {
 
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
+let activeCategory = "All";
+let query = "";
+
 // - One update() function: filter the items, draw them, update #count.
-// - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
-// - #searchBox (input event) sets query. Ignore capital letters.
 // - #count shows "Showing 3 of 8 items". If nothing matches, show a message.
+const count = document.querySelector("#count");
+
+// Draws a list of items as cards and updates the count
+function renderItems(list) {
+  if (list.length === 0) {
+    tourList.innerHTML = "<p>No items match your search.</p>";
+  } else {
+    tourList.innerHTML = list.map(cardHTML).join("");
+  }
+  count.textContent = `Showing ${list.length} of ${items.length} items`;
+}
+
+// Filters the items by category and search text, then redraws them
+function update() {
+  const shown = items.filter(item =>
+    (activeCategory === "All" || item.category === activeCategory) &&
+    item.title.toLowerCase().includes(query)
+  );
+  renderItems(shown);
+}
+
+update();
+
+// - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
+const filterBtns = document.querySelectorAll(".filter-btn");
+
+filterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeCategory = btn.dataset.category;
+    filterBtns.forEach(b => {
+      const isActive = b === btn;
+      b.classList.toggle("is-active", isActive);
+      b.setAttribute("aria-pressed", isActive);
+    });
+    update();
+  });
+});
+
+// - #searchBox (input event) sets query. Ignore capital letters.
+const searchBox = document.querySelector("#searchBox");
+
+searchBox.addEventListener("input", event => {
+  query = event.target.value.toLowerCase().trim();
+  update();
+});
